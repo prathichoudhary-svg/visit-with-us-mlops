@@ -38,6 +38,6 @@ def prepare_data(filepath, output_dir):
     print(f" - Test set: {test_path} (Shape: {test_df.shape})")
 
 if __name__ == '__main__':
-    input_csv = 'visit_with_us_mlops/data/tourism.csv'
-    output_folder = 'visit_with_us_mlops/data/processed'
+    input_csv = 'data/tourism.csv'
+    output_folder = 'data/processed'
     prepare_data(input_csv, output_folder)
