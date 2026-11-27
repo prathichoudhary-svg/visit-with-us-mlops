@@ -93,8 +93,8 @@ def train_xgboost_model(train_path, test_path, model_output_path, metrics_output
     print(f"Saved tuning and evaluation metrics to {metrics_output_path}")
 
 if __name__ == '__main__':
-    train_csv = 'visit_with_us_mlops/data/processed/train.csv'
-    test_csv = 'visit_with_us_mlops/data/processed/test.csv'
-    model_file = 'visit_with_us_mlops/models/best_model.pkl'
-    metrics_file = 'visit_with_us_mlops/models/metrics.json'
+    train_csv = 'data/processed/train.csv'
+    test_csv = 'data/processed/test.csv'
+    model_file = 'models/best_model.pkl'
+    metrics_file = 'models/metrics.json'
     train_xgboost_model(train_csv, test_csv, model_file, metrics_file)
