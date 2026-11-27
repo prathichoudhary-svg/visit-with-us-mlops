@@ -7,52 +7,77 @@ on:
       - main
 
 jobs:
-  mlops-pipeline:
+  validate-dataset:
+    name: Validate Dataset
     runs-on: ubuntu-latest
-
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run Validation
+        run: python validate_data.py
 
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.10'
-        cache: 'pip'
+  prepare-data:
+    name: Data Preparation
+    needs: validate-dataset
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Preprocess and Clean Data
+        run: python prepare_data.py
+      - name: Upload Processed Data
+        uses: actions/upload-artifact@v4
+        with:
+          name: processed-data
+          path: data/
 
-    - name: Install Dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-
-    - name: Validate Dataset
-      run: |
-        python validate_data.py
-
-    - name: Preprocess and Clean Data
-      run: |
-        python prepare_data.py
-
-    - name: Train & Tune Champion Model (XGBoost)
-      run: |
-        python train_xgboost.py
-
-    - name: Verify Training Artifacts
-      run: |
-        if [ ! -f models/best_model.pkl ]; then
-          echo "Error: Model artifact not found!"
-          exit 1
-        fi
-        if [ ! -f models/metrics.json ]; then
-          echo "Error: Metrics log not found!"
-          exit 1
-        fi
-        echo "Success: All artifacts successfully built and validated!"
-
-    - name: Upload Model Artifacts
-      uses: actions/upload-artifact@v4
-      with:
-        name: trained-xgboost-model
-        path: |
-          models/best_model.pkl
-          models/metrics.json
+  train-model:
+    name: Model Training
+    needs: prepare-data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Download Processed Data
+        uses: actions/download-artifact@v4
+        with:
+          name: processed-data
+          path: data/
+      - name: Train & Tune Champion Model (XGBoost)
+        run: python train_xgboost.py
+      - name: Verify Training Artifacts
+        run: |
+          if [ ! -f models/best_model.pkl ]; then
+            echo "Error: Model artifact not found!"
+            exit 1
+          fi
+          if [ ! -f models/metrics.json ]; then
+            echo "Error: Metrics log not found!"
+            exit 1
+          fi
+          echo "Success: All artifacts successfully built and validated!"
+      - name: Upload Model Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-xgboost-model
+          path: |
+            models/best_model.pkl
+            models/metrics.json
