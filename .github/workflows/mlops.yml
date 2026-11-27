@@ -48,3 +48,11 @@ jobs:
           exit 1
         fi
         echo "Success: All artifacts successfully built and validated!"
+
+    - name: Upload Model Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: trained-xgboost-model
+        path: |
+          models/best_model.pkl
+          models/metrics.json
