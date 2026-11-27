@@ -33,5 +33,5 @@ def validate_dataset(filepath):
         print("\nValidation Success: Critical expected columns are present.")
 
 if __name__ == '__main__':
-    data_path = 'visit_with_us_mlops/data/tourism.csv'
+    data_path = '/data/tourism.csv'
     validate_dataset(data_path)
